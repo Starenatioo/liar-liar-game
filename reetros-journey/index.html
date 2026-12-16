@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Reetro's Journey</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui,Segoe UI,sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center; isolation:isolate; overflow-x:hidden; background:radial-gradient(ellipse at 14% 42%,#254d8738,transparent 37%),radial-gradient(ellipse at 86% 62%,#6240a82e,transparent 34%),radial-gradient(ellipse at 52% 0%,#263d72,#10172f 60%,#090d1b); color:#f5f8ff; }
+    body::before,body::after { content:""; position:fixed; inset:-14%; z-index:-1; pointer-events:none; }
+    body::before { opacity:.55; background-image:radial-gradient(1.5px 1.5px at 18% 24%,#fff 98%,transparent),radial-gradient(1px 1px at 73% 48%,#bde7ff 98%,transparent),radial-gradient(2px 2px at 38% 78%,#ffe8ae 98%,transparent),radial-gradient(1px 1px at 89% 16%,#fff 98%,transparent); background-size:250px 220px,310px 270px,370px 320px,190px 240px; animation:starfieldDrift 70s linear infinite; }
+    body::after { opacity:.48; background:radial-gradient(ellipse at 18% 48%,#ff742018,transparent 30%),radial-gradient(ellipse at 83% 35%,#437aff20,transparent 32%),radial-gradient(ellipse at 55% 100%,#c948ff17,transparent 34%); filter:blur(18px); animation:nebulaDrift 24s ease-in-out infinite alternate; }
+    @keyframes starfieldDrift { to { transform:translate3d(-2%,1%,0); } }
+    @keyframes nebulaDrift { to { transform:translate3d(1.5%,-1%,0) scale(1.06); opacity:.7; } }
+    main { width:min(100%,1680px,calc(177.78vh - 275px)); width:min(100%,1680px,calc(177.78svh - 275px)); padding:clamp(10px,1.8vw,28px); }
+    header { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:0 2px 12px; }
+    h1 { margin:0; font-size:clamp(22px,4vw,34px); letter-spacing:.02em; }
+    .sub { color:#aebce0; font-size:14px; margin-top:3px; }
+    .scorebox { border:1px solid #7183bd66; background:#111a35cc; padding:8px 14px; border-radius:14px; font-weight:700; white-space:nowrap; }
+    .scorebox span { color:#ffe68a; }
+    .frame { position:relative; overflow:hidden; border:1px solid #8b9ee866; border-radius:22px; box-shadow:0 22px 70px #0009,0 0 45px #7694ff20; background:#10172b; }
+    canvas { display:block; width:100%; aspect-ratio: 16 / 9; }
+    .overlay { position:absolute; inset:0; display:grid; place-items:center; text-align:center; background:linear-gradient(#08102755,#081027aa); padding:20px; }
+    .panel { max-width:480px; padding:24px 28px; border:1px solid #91a7ed66; border-radius:20px; background:#101a36e8; box-shadow:0 14px 40px #0007; }
+    .panel h2 { margin:0 0 8px; font-size:clamp(24px,4vw,38px); }
+    .panel p { margin:6px 0 18px; color:#c3cfee; line-height:1.5; }
+    button { font:inherit; color:#17213e; background:linear-gradient(135deg,#ffe78e,#ffbd69); border:0; border-radius:999px; padding:11px 22px; font-weight:800; cursor:pointer; box-shadow:0 5px 0 #c87a39; }
+    button:hover { filter:brightness(1.07); transform:translateY(-1px); }
+    .mode-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+    .mode-buttons button { min-width:190px; }
+    .mode-buttons .oleeva-button { color:#25113c; background:linear-gradient(135deg,#ffb6e7,#bce7ff); box-shadow:0 5px 0 #a246a0; }
+    .hidden { display:none; }
+    .pickup-hud { position:absolute; z-index:3; top:14px; right:14px; min-width:148px; padding:12px 16px; border:1px solid #9bbcff75; border-radius:14px; background:#071127df; box-shadow:0 8px 24px #0008; backdrop-filter:blur(7px); }
+    .pickup-group { display:flex; align-items:center; gap:16px; }
+    .pickup { display:flex; align-items:center; gap:6px; color:#fff; font-size:22px; font-weight:800; }
+    .pickup b { color:#fff1a8; font-size:21px; min-width:1.2em; text-align:right; }
+    .fact-card { position:absolute; z-index:2; top:14px; left:50%; transform:translateX(-50%); width:min(78%,560px); padding:10px 15px 9px; border:1px solid #9bbcff72; border-radius:15px; background:#071127d9; box-shadow:0 10px 30px #0008; backdrop-filter:blur(7px); pointer-events:none; }
+    .fact-head { display:flex; justify-content:space-between; align-items:center; color:#ffd978; font-size:10px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+    .fact-card p { margin:5px 0 2px; color:#f3f6ff; font-size:clamp(12px,1.55vw,16px); line-height:1.35; font-weight:650; text-shadow:0 1px 3px #000; }
+    .fact-card a { color:#a9dfff; font-size:10px; text-decoration:none; pointer-events:auto; }
+    .fact-card a:hover { text-decoration:underline; }
+    .help { display:flex; justify-content:space-between; gap:14px; color:#aebce0; font-size:13px; padding:12px 4px 0; }
+    .music-toggle { padding:6px 11px; color:#e5edff; background:#111a35; border:1px solid #7183bd77; box-shadow:none; font-size:12px; }
+    .sfx-toggle { padding:6px 11px; color:#e5edff; background:#111a35; border:1px solid #7183bd77; box-shadow:none; font-size:12px; }
+    .music-credit { color:#8595bd; font-size:10px; text-align:right; padding:5px 4px 0; }
+    .touch { display:none; gap:12px; justify-content:center; margin-top:14px; }
+    .touch button { width:70px; height:56px; padding:0; border-radius:16px; font-size:23px; }
+    @media (pointer:coarse) { .touch { display:flex; } .help .keyboard { display:none; } }
+    @media(max-width:560px) {
+      body { display:block; min-height:100svh; }
+      main { width:100%; max-width:none; padding:max(env(safe-area-inset-top),8px) 8px calc(env(safe-area-inset-bottom) + 8px); }
+      header { align-items:center; gap:6px; margin:0 2px 8px; }
+      h1 { font-size:clamp(17px,5vw,22px); }
+      .sub { display:none; }
+      .scorebox { padding:6px 8px; border-radius:10px; font-size:10px; }
+      .frame { border-radius:12px; }
+      .overlay { padding:8px; }
+      .panel { width:min(100%,440px); padding:10px 12px; border-radius:14px; }
+      .panel h2 { margin-bottom:6px; font-size:clamp(18px,5vw,24px); }
+      .panel p { display:none; }
+      .mode-buttons { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+      .mode-buttons button { min-width:0; padding:8px 5px; border-radius:12px; font-size:clamp(10px,3.1vw,14px); line-height:1.1; white-space:normal; }
+      .pickup-hud { top:auto; right:8px; bottom:8px; min-width:0; padding:5px 7px; border-radius:9px; }
+      .pickup-group { gap:8px; }
+      .pickup { gap:3px; font-size:16px; }
+      .pickup b { min-width:1.1em; font-size:15px; }
+      .fact-card { top:8px; left:8px; transform:none; width:min(72%,360px); padding:6px 8px; border-radius:10px; }
+      .fact-head { font-size:8px; }
+      .fact-card p { margin:3px 0 1px; font-size:10px; line-height:1.2; }
+      .fact-card a { font-size:8px; }
+      .help { display:grid; grid-template-columns:1fr 1fr; justify-items:center; align-items:center; gap:6px; padding:8px 2px 0; font-size:10px; }
+      .help #helpCollect { grid-column:1/-1; text-align:center; }
+      .help > span:nth-of-type(3), .music-credit { display:none; }
+      .music-toggle, .sfx-toggle { padding:6px 8px; font-size:10px; }
+      .touch { gap:10px; margin-top:8px; }
+      .touch button { width:min(25vw,76px); height:52px; touch-action:manipulation; }
+    }
+    @media(pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+      body { display:block; width:100vw; height:100svh; min-height:100svh; overflow:hidden; }
+      main { display:grid; width:100vw; height:100svh; max-width:none; padding:0; place-items:center; }
+      header, .help, .music-credit { display:none; }
+      .frame { width:min(100vw,177.7778svh); aspect-ratio:16/9; border:0; border-radius:0; }
+      canvas { width:100%; aspect-ratio:16/9; }
+      .fact-card { top:8px; left:8px; transform:none; width:min(58%,520px); }
+      .pickup-hud { top:8px; right:8px; bottom:auto; }
+      .touch { position:fixed; z-index:10; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 7px); display:flex; gap:8px; margin:0; padding:4px; transform:translateX(-50%); border-radius:14px; background:#07112778; }
+      .touch button { width:52px; height:44px; }
+      body:not(:has(#overlay.hidden)) .touch { display:none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>🚀 Reetro's Journey</h1><div class="sub">A tiny platform adventure among the stars</div></div>
+    <div class="scorebox"><span id="modeName">Reetro's Journey</span> &nbsp; · &nbsp; LEVEL <span id="level">1</span> &nbsp; · &nbsp; BEST <span id="best">0</span></div>
+  </header>
+  <div class="frame">
+    <canvas id="game" aria-label="Reetro's Journey platform game"></canvas>
+    <aside class="pickup-hud hidden" id="pickupHud" aria-live="polite" aria-label="Items collected">
+      <div class="pickup-group" id="retroPickups"><span class="pickup">⭐ <b id="starCount">0</b></span><span class="pickup">🛰️ <b id="satelliteCount">0</b></span></div>
+      <div class="pickup-group hidden" id="oleevaPickups"><span class="pickup">🧬 <b id="infoCount">0</b></span><span class="pickup">📚 <b id="bookCount">0</b></span></div>
+    </aside>
+    <aside class="fact-card hidden" id="factCard" aria-live="polite" aria-atomic="true">
+      <div class="fact-head"><span>NASA Fact</span><span id="factCount"></span></div>
+      <p id="factText"></p>
+      <a id="factSource" href="https://science.nasa.gov/" target="_blank" rel="noopener noreferrer">Explore this fact on NASA ↗</a>
+    </aside>
+    <div class="overlay" id="overlay">
+      <div class="panel"><h2 id="title">Choose your runner</h2><p id="message">Reetro collects stars and can drift through gentle black matter. Oleeva catches blue binary DNA, finds special books, and times jumps around floating lab scanner bots. Choose a runner, then press Space / ↑ or tap ⬆ to start with a jump.</p><div class="mode-buttons"><button id="start">Reetro's Space Run</button><button id="oleevaStart" class="oleeva-button">Oleeva's Lab Run</button></div></div>
+    </div>
+  </div>
+  <div class="help"><span class="keyboard">Press Space / ↑ to start and jump</span><span id="helpCollect">Jump over space rocks · collect ⭐ stars</span><span>NASA fact every 20 sec · R restarts</span><button class="music-toggle" id="musicToggle" type="button" aria-pressed="true">♫ Music: On</button><button class="sfx-toggle" id="sfxToggle" type="button" aria-pressed="true">🔊 Effects: On</button></div>
+  <div class="music-credit">Music: <a href="https://opengameart.org/content/8-bit-space-adventure-theme" target="_blank" rel="noopener noreferrer">8-Bit Space Adventure Theme</a> and <a href="https://opengameart.org/content/8-bit-curious-theme" target="_blank" rel="noopener noreferrer">8-Bit Curious Theme</a> by emanresU · CC0<br>Effects: <a href="https://pixelartvfx.com/free-assets/sounds/pickup/" target="_blank" rel="noopener noreferrer">PixelArtVFX pickup sounds</a>, <a href="https://pixelartvfx.com/free-assets/sounds/movement/" target="_blank" rel="noopener noreferrer">movement</a> and <a href="https://pixelartvfx.com/free-assets/sounds/magic/" target="_blank" rel="noopener noreferrer">magic</a> packs, <a href="https://opengameart.org/content/book-flip-sounds" target="_blank" rel="noopener noreferrer">Book Flip Sounds</a>, and <a href="https://opengameart.org/content/space-sound-effects" target="_blank" rel="noopener noreferrer">Space Sound Effects</a> · CC0</div>
+  <audio id="reetroMusic" src="reetro_space_theme.ogg" preload="auto" loop></audio>
+  <audio id="reetroMusicSlow" src="reetro_space_theme.ogg" preload="auto" loop></audio>
+  <audio id="oleevaMusic" src="oleeva_lab_theme.ogg" preload="auto" loop></audio>
+  <audio id="oleevaMusicSlow" src="oleeva_lab_theme.ogg" preload="auto" loop></audio>
+  <audio id="starSfx" src="star_pickup.ogg" preload="auto"></audio>
+  <audio id="satelliteSfx" src="satellite_pickup.ogg" preload="auto"></audio>
+  <audio id="infoSfx" src="info_strand.ogg" preload="auto"></audio>
+  <audio id="bookSfx" src="book_page_flip.wav" preload="auto"></audio>
+  <audio id="jetpackSfx" src="jetpack_warpout.ogg" preload="auto"></audio>
+  <audio id="reetroJumpSfx" src="reetro_jump_sfx.ogg" preload="auto"></audio>
+  <audio id="oleevaJumpSfx" src="oleeva_jump_sfx.ogg" preload="auto"></audio>
+  <audio id="blackMatterSfx" src="black_matter_charge.ogg" preload="auto"></audio>
+  <div class="touch"><button id="left" aria-label="Move left">◀</button><button id="jump" aria-label="Jump">⬆</button><button id="right" aria-label="Move right">▶</button></div>
+</main>
+<script>
+(() => {
+  const canvas=document.querySelector('#game'), ctx=canvas.getContext('2d');
+  const bestEl=document.querySelector('#best'), levelEl=document.querySelector('#level'), modeName=document.querySelector('#modeName'), pickupHud=document.querySelector('#pickupHud'), retroPickups=document.querySelector('#retroPickups'), oleevaPickups=document.querySelector('#oleevaPickups'), starCountEl=document.querySelector('#starCount'), satelliteCountEl=document.querySelector('#satelliteCount'), infoCountEl=document.querySelector('#infoCount'), bookCountEl=document.querySelector('#bookCount'), overlay=document.querySelector('#overlay');
+  const reetroMusic=document.querySelector('#reetroMusic'), reetroMusicSlow=document.querySelector('#reetroMusicSlow'), oleevaMusic=document.querySelector('#oleevaMusic'), oleevaMusicSlow=document.querySelector('#oleevaMusicSlow'), musicToggle=document.querySelector('#musicToggle'), sfxToggle=document.querySelector('#sfxToggle'), starSfx=document.querySelector('#starSfx'), satelliteSfx=document.querySelector('#satelliteSfx'), infoSfx=document.querySelector('#infoSfx'), bookSfx=document.querySelector('#bookSfx'), jetpackSfx=document.querySelector('#jetpackSfx'), reetroJumpSfx=document.querySelector('#reetroJumpSfx'), oleevaJumpSfx=document.querySelector('#oleevaJumpSfx'), blackMatterSfx=document.querySelector('#blackMatterSfx'); let musicEnabled=true,sfxEnabled=true,musicIsSlowed=false,musicCrossfade=null;
+  const titleEl=document.querySelector('#title'), messageEl=document.querySelector('#message'), startBtn=document.querySelector('#start'), oleevaStartBtn=document.querySelector('#oleevaStart');
+  const factCard=document.querySelector('#factCard'), factText=document.querySelector('#factText'), factCount=document.querySelector('#factCount'), factSource=document.querySelector('#factSource');
+  const facts=[
+    {text:"Our solar system has eight planets and five officially recognized dwarf planets.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Mercury is both the smallest planet and the closest planet to the Sun.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"A year on Mercury lasts only 88 Earth days.",url:"https://science.nasa.gov/resource/our-solar-system-2/"},
+    {text:"Venus is the second planet from the Sun, but the sixth largest planet.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Earth is the fifth-largest planet and the only planet in our solar system with liquid water on its surface.",url:"https://science.nasa.gov/earth/facts/"},
+    {text:"A day on Earth lasts about 23.9 hours, and a year lasts about 365.25 days.",url:"https://science.nasa.gov/earth/facts/"},
+    {text:"Sunlight takes about 8 minutes and 20 seconds to travel one way to Earth.",url:"https://science.nasa.gov/earth/facts/"},
+    {text:"Mars is the fourth planet from the Sun and the seventh largest.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Jupiter is the largest planet in our solar system.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Saturn is the second-largest planet in our solar system.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Uranus is an ice giant, while Jupiter and Saturn are gas giants.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Neptune is the most distant planet from the Sun.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"The first four planets are rocky worlds called terrestrial planets.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Ceres is the largest object in the asteroid belt between Mars and Jupiter.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Pluto was reclassified as a dwarf planet in 2006.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Haumea is oval-shaped and spins faster than almost any other large object in our solar system.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"One team nicknamed the dwarf planet Haumea “Santa.”",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Makemake is slightly smaller than Pluto and is one of the brightest objects in the Kuiper Belt.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Some planets beyond our solar system drift through space without orbiting a star; they are called rogue planets.",url:"https://science.nasa.gov/solar-system/planets/"},
+    {text:"Scientists think the Moon formed from debris after a Mars-sized body struck the young Earth.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Twelve astronauts walked on the Moon during NASA's Apollo missions from 1969 to 1972.",url:"https://science.nasa.gov/moon/exploration/"},
+    {text:"Apollo astronauts brought 382 kilograms of Moon rocks and soil back to Earth.",url:"https://science.nasa.gov/moon/exploration/"},
+    {text:"Apollo 11 made the first human landing on the Moon in 1969.",url:"https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-apollo-program/"},
+    {text:"The Apollo 13 crew returned safely after a malfunction canceled their planned Moon landing.",url:"https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-apollo-program/"},
+    {text:"Mars has two small, lumpy moons: Phobos and Deimos.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Phobos is slowly moving closer to Mars and may someday break apart or crash into the planet.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Jupiter's four big moons—Io, Europa, Ganymede, and Callisto—were the first moons discovered beyond Earth.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Ganymede, a moon of Jupiter, is the largest moon in our solar system.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Saturn's moon Titan has lakes and seas made of liquid methane and ethane.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Titan is the only moon in our solar system with a thick atmosphere.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Neptune's moon Triton travels around the planet in the opposite direction to Neptune's spin.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"Many of Uranus's moons are named after characters from Shakespeare's plays.",url:"https://science.nasa.gov/solar-system/moons/facts/"},
+    {text:"The International Space Station has been continuously occupied since November 2000.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"The space station circles Earth about once every 90 minutes.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"The station makes about 16 orbits of Earth—and sees 16 sunrises and sunsets—each day.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"The International Space Station travels around Earth at about 5 miles per second.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"Astronauts aboard the station exercise for at least two hours a day to help protect their muscles and bones.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"The station's solar arrays stretch 356 feet from tip to tip—longer than a jumbo jet.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"About eight miles of wire connect the space station's electrical power system.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"The space station's robotic arm, Canadarm2, is 55 feet long and has seven joints.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"Up to eight spacecraft can be connected to the space station at the same time.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"A spacecraft can reach the station as soon as four hours after launching from Earth.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"The station's water-recovery system cuts the crew's need for delivered water by about 65 percent.",url:"https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"},
+    {text:"NASA's Perseverance rover carries seven main science instruments to explore Mars.",url:"https://science.nasa.gov/resource/mission-overview-nasas-perseverance-mars-rover/"},
+    {text:"Perseverance has 19 cameras and two microphones.",url:"https://www.nasa.gov/reference/nasa-glenn-press-kit/"},
+    {text:"Perseverance carries 43 sample tubes, including five witness tubes to help check for contamination.",url:"https://science.nasa.gov/wp-content/uploads/2024/03/45585_mars_2020_landing_press_kit.pdf"},
+    {text:"NASA's Ingenuity made the first powered, controlled flight on another planet.",url:"https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/"},
+    {text:"The Ingenuity helicopter completed 72 flights on Mars, far more than its original five-flight goal.",url:"https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/"},
+    {text:"Hubble's primary mirror is 2.4 meters wide and gathers about 40,000 times more light than the human eye.",url:"https://science.nasa.gov/mission/hubble/observatory/design/optics/"},
+    {text:"The James Webb Space Telescope's primary mirror is made of 18 gold-coated hexagonal segments.",url:"https://science.nasa.gov/mission/webb/fact-sheet/"}
+  ];
+  let factOrder=[],factIndex=0,factShownAt=0;
+  function shuffleFactOrder(){factOrder=Array.from({length:facts.length},(_,i)=>i);for(let i=factOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[factOrder[i],factOrder[j]]=[factOrder[j],factOrder[i]]}factIndex=0}
+  function showNextFact(now=performance.now()){if(factIndex>=factOrder.length)shuffleFactOrder();const fact=facts[factOrder[factIndex++]];factText.textContent=fact.text;factCount.textContent=`${factIndex} / ${facts.length}`;factSource.href=fact.url;factCard.classList.remove('hidden');factShownAt=now}
+  const W=960,H=540; let dpr=1, running=false, journeyStarted=false, rescuing=false, rescueTime=0, rescueWipeComplete=false, last=0, camera=0, score=0, starCount=0, infoCount=0, bookCount=0, satelliteCount=0, best=0, jumpTime=0, difficulty=0, level=1, slowUntil=0, pullUntil=0, pullTargetX=null, gameMode='reetro', platforms=[], stars=[], satellites=[], labItems=[], keys={}, particles=[];
+  const backgroundAsteroids=Array.from({length:25},()=>{const r=3+Math.random()*8;return{x:Math.random()*W,y:Math.random()*H,r,speed:35+Math.random()*115,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.7,alpha:.12+Math.random()*.2,points:Array.from({length:8},()=>.72+Math.random()*.42)}});
+  const labSpeedLines=Array.from({length:36},(_,i)=>({y:18+Math.random()*(H-36),len:34+Math.random()*115,speed:430+Math.random()*850,offset:Math.random()*(W+150),alpha:.1+Math.random()*.16,width:.7+Math.random()*.9,color:i%5===0?'#ffb4e7':i%3===0?'#c0edff':'#8ddfff'}));
+  const spriteSheet=new Image(); spriteSheet.src='reetro_running_sheet.png'; spriteSheet.onload=()=>draw();
+  const jumpSheet=new Image(); jumpSheet.src='reetro_jump_sheet.png'; jumpSheet.onload=()=>draw();
+  const nebula=new Image(); nebula.src='crab_nebula_background.png'; nebula.onload=()=>draw();
+  const oleevaRunSheet=new Image(); oleevaRunSheet.src='oleeva_running_sheet.png'; oleevaRunSheet.onload=()=>draw();
+  const reetroIdle=new Image(); reetroIdle.src='reetro_standing.png'; reetroIdle.onload=()=>draw();
+  const oleevaIdle=new Image(); oleevaIdle.src='oleeva_standing.png'; oleevaIdle.onload=()=>draw();
+  const oleevaJumpSheet=new Image(); oleevaJumpSheet.src='oleeva_jump_sheet.png'; oleevaJumpSheet.onload=()=>draw();
+  const labBackground=new Image(); labBackground.src='oleeva_lab_background.png'; labBackground.onload=()=>draw();
+  const player={x:105,y:0,w:70,h:78,vx:0,vy:0,onGround:false,face:1};
+  function resize(){dpr=Math.min(Math.max(devicePixelRatio||1,2),3);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
+  addEventListener('resize',resize);resize();
+  function reset(){score=0;starCount=0;infoCount=0;bookCount=0;satelliteCount=0;starCountEl.textContent=0;satelliteCountEl.textContent=0;infoCountEl.textContent=0;bookCountEl.textContent=0;camera=0;difficulty=0;level=1;levelEl.textContent=level;journeyStarted=false;rescuing=false;rescueTime=0;rescueWipeComplete=false;slowUntil=0;pullUntil=0;pullTargetX=null;jumpTime=0;player.x=105;player.y=367;player.vx=0;player.vy=0;player.onGround=true;platforms=[{x:35,y:445,w:355,h:24},{x:465,y:400,w:160,h:20},{x:710,y:350,w:150,h:20},{x:945,y:410,w:165,h:20}];stars=[];satellites=[];labItems=[];particles=[];best=Number(localStorage.getItem(gameMode==='reetro'?'reetroBest':'oleevaBest')||0);bestEl.textContent=best;modeName.textContent=gameMode==='reetro'?"Reetro's Journey":"Oleeva's Lab Run";retroPickups.classList.toggle('hidden',gameMode!=='reetro');oleevaPickups.classList.toggle('hidden',gameMode!=='oleeva');document.querySelector('#helpCollect').textContent=gameMode==='reetro'?'Black matter slows and tugs · collect ⭐ stars + satellites':'Dodge floating lab scanners · catch DNA + books';for(const p of platforms.slice(1))if(gameMode==='oleeva')addLabItems(p);for(let i=0;i<4;i++)addChunk(85+Math.random()*40)}
+  function addLabItems(p){const count=2+Math.floor(Math.random()*2);for(let i=0;i<count;i++){const t=count===1 ? .5 : .24+i*(.52/(count-1));labItems.push({type:'data',x:p.x+p.w*t,y:p.y-43-Math.random()*5,phase:Math.random()*Math.PI*2,taken:false})}if(Math.random()<.16)labItems.push({type:'book',x:p.x+p.w*(.55+Math.random()*.25),y:p.y-88,phase:Math.random()*Math.PI*2,taken:false})}
+  function addChunk(gap=100){const previous=platforms[platforms.length-1],x=previous.x+previous.w+gap,step=65+20*difficulty,y=Math.max(320,Math.min(420,previous.y+(Math.random()*(2*step)-step))),w=145-15*difficulty+Math.random()*(75-15*difficulty),hazardChance=Math.max(0,difficulty-.12)*.55,canPlaceHazard=gameMode==='oleeva'||(gameMode==='reetro'&&w>=180),hazard=canPlaceHazard&&Math.random()<hazardChance?{type:gameMode==='oleeva'?'scanner':'matter',phase:Math.random()*Math.PI*2,triggered:false}:null,p={x,y,w,h:18,hazard};platforms.push(p);if(gameMode==='reetro'){stars.push({x:x+w/2-9,y:y-43,r:11,take:false});if(Math.random()<.2)satellites.push({x:x+w*(.62+Math.random()*.18),y:y-76,phase:Math.random()*Math.PI*2,take:false})}else addLabItems(p)}
+  function playModeMusic(){for(const track of [reetroMusic,reetroMusicSlow,oleevaMusic,oleevaMusicSlow]){track.pause();track.currentTime=0;track.playbackRate=1;track.preservesPitch=true;track.volume=0}reetroMusicSlow.playbackRate=.78;oleevaMusicSlow.playbackRate=.78;musicCrossfade=null;musicIsSlowed=false;if(!musicEnabled)return;const track=gameMode==='oleeva'?oleevaMusic:reetroMusic;track.volume=.34;const playing=track.play();if(playing?.catch)playing.catch(()=>{})}
+  function updateMusicTempo(now){if(!musicEnabled)return;const normal=gameMode==='oleeva'?oleevaMusic:reetroMusic,slow=gameMode==='oleeva'?oleevaMusicSlow:reetroMusicSlow,shouldSlow=now<slowUntil;if(!musicCrossfade&&shouldSlow!==musicIsSlowed){const from=musicIsSlowed?slow:normal,to=shouldSlow?slow:normal;to.currentTime=from.currentTime;to.playbackRate=shouldSlow ? .78 : 1;to.preservesPitch=true;to.volume=0;from.volume=.34;const playing=to.play();if(playing?.catch)playing.catch(()=>{});musicCrossfade={from,to,startAt:now,slow:shouldSlow}}if(musicCrossfade){const progress=Math.min(1,(now-musicCrossfade.startAt)/500);musicCrossfade.from.volume=.34*(1-progress);musicCrossfade.to.volume=.34*progress;if(progress>=1){musicCrossfade.from.pause();musicCrossfade.from.volume=0;musicCrossfade.to.volume=.34;musicIsSlowed=musicCrossfade.slow;musicCrossfade=null}}}
+  musicToggle.addEventListener('click',()=>{musicEnabled=!musicEnabled;musicToggle.textContent=musicEnabled?'♫ Music: On':'♫ Music: Off';musicToggle.setAttribute('aria-pressed',String(musicEnabled));if(!musicEnabled){for(const track of [reetroMusic,reetroMusicSlow,oleevaMusic,oleevaMusicSlow])track.pause();musicCrossfade=null;musicIsSlowed=false}else if(running){const track=gameMode==='oleeva'?oleevaMusic:reetroMusic;track.volume=.34;const playing=track.play();if(playing?.catch)playing.catch(()=>{})}});
+  function playSfx(sound,volume=.65){if(!sfxEnabled)return;sound.volume=volume;sound.currentTime=0;const playing=sound.play();if(playing?.catch)playing.catch(()=>{})}
+  sfxToggle.addEventListener('click',()=>{sfxEnabled=!sfxEnabled;sfxToggle.textContent=sfxEnabled?'🔊 Effects: On':'🔇 Effects: Off';sfxToggle.setAttribute('aria-pressed',String(sfxEnabled))});
+  function begin(mode='reetro'){gameMode=mode;reset();running=true;playModeMusic();pickupHud.classList.remove('hidden');overlay.classList.add('hidden');last=performance.now();shuffleFactOrder();showNextFact(last);requestAnimationFrame(loop)}
+  function end(reason='fell off the path'){running=false;for(const track of [reetroMusic,reetroMusicSlow,oleevaMusic,oleevaMusicSlow])track.pause();musicCrossfade=null;pickupHud.classList.add('hidden');best=Math.max(best,score);localStorage.setItem(gameMode==='reetro'?'reetroBest':'oleevaBest',best);bestEl.textContent=best;factCard.classList.add('hidden');overlay.classList.remove('hidden');titleEl.textContent='Run complete!';messageEl.textContent=gameMode==='reetro'?`Reetro collected ${starCountEl.textContent} stars and ${satelliteCount} satellites before he ${reason}. Choose a run to play again.`:`Oleeva collected ${infoCount} info strands and ${bookCount} special ${bookCount===1?'book':'books'} before she ${reason}. Choose a run to play again.`}
+  startBtn.addEventListener('click',()=>begin('reetro'));
+  oleevaStartBtn.addEventListener('click',()=>begin('oleeva'));
+  function key(e,down){if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','A','d','D','r','R'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=down;if(down&&(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w'))jump();if(down&&e.key.toLowerCase()==='r')begin(gameMode)}
+  addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));
+  function bindHold(id,k){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys[k]=false)}
+  bindHold('left','a');bindHold('right','d');document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+  function jump(){if(running&&player.onGround){journeyStarted=true;playSfx(gameMode==='oleeva'?oleevaJumpSfx:reetroJumpSfx,.48);jumpTime=0;player.vy=-625;player.onGround=false;burst(player.x+player.w/2,player.y+player.h,gameMode==='oleeva'?'#ff8de1':'#bce8ff',8)}}
+  function loop(now){if(!running)return;const dt=Math.min((now-last)/1000,.032);last=now;update(dt);if(now-factShownAt>=20000)showNextFact(now);draw();requestAnimationFrame(loop)}
+  function update(dt){const now=performance.now();updateMusicTempo(now);if(rescuing){rescueTime+=dt;player.x+=95*dt;player.y-=(420+Math.min(140,rescueTime*45))*dt;camera=Math.max(camera,player.x-W*.32);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);if(player.y+player.h< -50&&rescueTime>=1.35){rescueWipeComplete=true;end(gameMode==='reetro'?'activated his jetpack and flew to safety':'activated her jetpack and flew to safety')}return}if(!journeyStarted)return;const left=keys.arrowleft||keys.a,right=keys.arrowright||keys.d,slowed=now<slowUntil,slowOnGround=slowed&&player.onGround,baseSpeed=190+100*difficulty;player.vx=(slowOnGround?Math.max(78,baseSpeed*.48):baseSpeed)+(right?40:0)-(left?65:0);player.vx=Math.max(slowOnGround?70:120,player.vx);player.face=1;let pull=0;if(slowOnGround&&pullTargetX!==null&&now<pullUntil){const dx=pullTargetX-(player.x+player.w/2);pull=Math.max(-48,Math.min(48,dx*1.15))}const prevY=player.y;player.x+=player.vx*dt;player.x+=pull*dt;player.vy+=1550*dt;player.y+=player.vy*dt;player.onGround=false;
+    for(const p of platforms){if(player.vy>=0&&prevY+player.h<=p.y&&player.y+player.h>=p.y&&player.x+player.w>p.x&&player.x<p.x+p.w){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
+    for(const p of platforms){if(!p.hazard)continue;const hx=p.x+p.w/2;if(p.hazard.type==='matter'){const hy=p.y-20,hw=22,hitLeft=player.x+player.w*.34,hitRight=player.x+player.w*.66;if(!p.hazard.triggered&&hitRight>hx-hw/2&&hitLeft<hx+hw/2&&player.y+player.h>hy+2&&player.y<p.y){p.hazard.triggered=true;playSfx(blackMatterSfx,.42);slowUntil=now+2200;pullUntil=now+650;pullTargetX=hx;burst(hx,hy,'#8caaff',16)}continue}const hy=p.y-34+Math.sin(now/300+p.hazard.phase)*3,hw=23,hitLeft=player.x+8,hitRight=player.x+player.w-8,overlaps=hitRight>hx-hw/2&&hitLeft<hx+hw/2&&player.y+player.h>hy-18&&player.y<hy+18;if(overlaps&&now>(p.hazard.cooldownUntil||0)){p.hazard.cooldownUntil=now+1450;playSfx(infoSfx,.35);slowUntil=Math.max(slowUntil,now+950);burst(hx,hy,'#74eaff',10)}}
+    if(gameMode==='reetro'){for(const s of stars){if(!s.take&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<30){s.take=true;playSfx(starSfx);starCount++;score++;starCountEl.textContent=starCount;burst(s.x,s.y,'#ffe680',14)}}for(const s of satellites){if(!s.take&&Math.hypot(player.x+player.w/2-s.x,player.y+player.h/2-s.y)<32){s.take=true;playSfx(satelliteSfx);satelliteCount++;score+=3;satelliteCountEl.textContent=satelliteCount;burst(s.x,s.y,'#73eaff',18)}}}else{for(const item of labItems){if(item.taken)continue;const iy=item.y+Math.sin(now/260+item.phase)*4;if(Math.hypot(player.x+player.w/2-item.x,player.y+player.h/2-iy)<(item.type==='book'?43:34)){item.taken=true;if(item.type==='book'){bookCount++;playSfx(bookSfx);score+=5;bookCountEl.textContent=bookCount;burst(item.x,iy,'#ffd66d',18)}else{infoCount++;playSfx(infoSfx);score++;infoCountEl.textContent=infoCount;burst(item.x,iy,'#59dbff',10)}}}}
+    if(player.onGround)jumpTime=0;else jumpTime+=dt;
+    camera=Math.max(camera,player.x-W*.32);difficulty=Math.min(1,camera/12000);level=1+Math.floor(camera/2500);levelEl.textContent=level;while(platforms.length&&platforms[0].x+platforms[0].w<camera-80)platforms.shift();while(stars.length&&stars[0].x<camera-100)stars.shift();satellites=satellites.filter(s=>!s.take&&s.x>camera-100);labItems=labItems.filter(item=>!item.taken&&item.x>camera-100);const far=Math.max(...platforms.map(p=>p.x+p.w));if(far<camera+W+250)addChunk(85+Math.random()*(55+40*difficulty));
+    particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);if(player.y>H-100){rescuing=true;playSfx(jetpackSfx);rescueTime=0;player.vy=-420;player.vx=95;burst(player.x+player.w/2,player.y+player.h,'#66e8ff',20)}}
+  function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=40+Math.random()*170;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.4,color})}}
+  function starPath(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.44:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath()}
+  function drawSatellite(item,x,y,now){ctx.save();ctx.translate(x,y+Math.sin(now/260+item.phase)*3);ctx.rotate(Math.sin(now/500+item.phase)*.16);ctx.shadowColor='#72eaff';ctx.shadowBlur=12;ctx.fillStyle='#31baff';ctx.strokeStyle='#d5f9ff';ctx.lineWidth=1.5;ctx.fillRect(-17,-5,10,10);ctx.strokeRect(-17,-5,10,10);ctx.fillRect(7,-5,10,10);ctx.strokeRect(7,-5,10,10);ctx.fillStyle='#ffd365';ctx.fillRect(-6,-7,12,14);ctx.strokeStyle='#fff0b3';ctx.strokeRect(-6,-7,12,14);ctx.strokeStyle='#d8f7ff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(0,-12);ctx.lineTo(5,-16);ctx.stroke();ctx.beginPath();ctx.arc(5,-16,2,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  function drawDarkMatterWipe(progress){const frontY=H+18-progress*(H+118);ctx.save();ctx.beginPath();ctx.moveTo(0,H+4);for(let x=0;x<=W+24;x+=24){const wobble=Math.sin(x*.027+rescueTime*5)*12+Math.sin(x*.061-rescueTime*3.2)*7,seed=Math.sin(x*12.9898+78.233)*43758.5453,peak=progress>.08&&progress<.97&&((Math.abs(seed)%1)>.58)?18+(Math.abs(Math.sin(x*2.13))%1)*34:0,y=frontY+wobble-peak;ctx.lineTo(x,y)}ctx.lineTo(W+24,H+8);ctx.closePath();ctx.fillStyle='#03040b';ctx.shadowColor='#9675ff';ctx.shadowBlur=22;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#58458b';ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle='#ad9aff';ctx.lineWidth=2.5;ctx.beginPath();for(let x=0;x<=W+24;x+=24){const wobble=Math.sin(x*.027+rescueTime*5)*12+Math.sin(x*.061-rescueTime*3.2)*7,seed=Math.sin(x*12.9898+78.233)*43758.5453,peak=progress>.08&&progress<.97&&((Math.abs(seed)%1)>.58)?18+(Math.abs(Math.sin(x*2.13))%1)*34:0,y=frontY+wobble-peak;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.strokeStyle='#9c7cff88';ctx.lineWidth=2;for(let x=42;x<W;x+=92){const y=frontY+Math.sin(x*.027+rescueTime*5)*12+Math.sin(x*.061-rescueTime*3.2)*7;ctx.beginPath();ctx.ellipse(x,y+12,20+Math.sin(x)*6,7,Math.sin(rescueTime*3+x)*.12,Math.PI,Math.PI*2);ctx.stroke()}ctx.restore()}
+  function drawJetpack(x,y,mode){const trim=mode==='oleeva'?'#ff58c4':'#ff9b32',light=mode==='oleeva'?'#ffc2ed':'#ffd17a';ctx.save();ctx.translate(x,y);ctx.shadowColor=trim;ctx.shadowBlur=9;ctx.fillStyle='#202b42';ctx.strokeStyle='#d4e5f5';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(7,15,25,36,8);ctx.fill();ctx.stroke();for(const tx of [11,23]){ctx.fillStyle='#b9cadb';ctx.beginPath();ctx.roundRect(tx,18,8,29,4);ctx.fill();ctx.stroke();ctx.fillStyle=trim;ctx.fillRect(tx+1,22,6,2);ctx.fillRect(tx+1,39,6,2);ctx.fillStyle='#52667b';ctx.beginPath();ctx.roundRect(tx+1,46,6,8,2);ctx.fill()}ctx.fillStyle=light;ctx.fillRect(8,28,23,3);ctx.restore()}
+  function drawBackgroundAsteroids(now){for(const a of backgroundAsteroids){const span=W+a.r*4,travel=(now/1000*a.speed+a.x)%(span),x=span-travel-a.r*2,y=a.y+Math.sin(now/1800+a.angle)*8;ctx.save();ctx.globalAlpha=a.alpha;ctx.translate(x,y);ctx.rotate(a.angle+now/1000*a.spin);const g=ctx.createRadialGradient(-a.r*.3,-a.r*.35,1,0,0,a.r*1.5);g.addColorStop(0,'#b4c8dc');g.addColorStop(.48,'#65758d');g.addColorStop(1,'#263249');ctx.fillStyle=g;ctx.strokeStyle='#c4d6ec';ctx.lineWidth=.8;ctx.beginPath();for(let i=0;i<a.points.length;i++){const ang=i*Math.PI*2/a.points.length,rr=a.r*a.points[i];ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#202a3c';ctx.beginPath();ctx.arc(-a.r*.22,-a.r*.08,a.r*.17,0,Math.PI*2);ctx.arc(a.r*.32,a.r*.22,a.r*.12,0,Math.PI*2);ctx.fill();ctx.restore()}}
+  function drawLabSpeedLines(now){ctx.save();ctx.lineCap='round';for(const line of labSpeedLines){const span=W+line.len,x=W-((now/1000*line.speed+line.offset)%span),wave=Math.sin(now/190+line.offset)*3;ctx.globalAlpha=line.alpha;ctx.strokeStyle=line.color;ctx.lineWidth=line.width;ctx.shadowColor=line.color;ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(x,line.y+wave);ctx.lineTo(x+line.len,line.y+wave-line.len*.045);ctx.stroke()}ctx.restore()}
+  function drawDna(item,x,y,now){ctx.save();ctx.translate(x,y+Math.sin(now/260+item.phase)*4);ctx.rotate(Math.sin(now/520+item.phase)*.3);ctx.shadowColor='#48dfff';ctx.shadowBlur=14;ctx.lineWidth=2;let lastA=null,lastB=null;for(let i=0;i<8;i++){const yy=(i-3.5)*4.5,a=i*.78+now/260+item.phase,ax=Math.cos(a)*9,bx=-ax;ctx.strokeStyle='#53d9ff';ctx.beginPath();ctx.moveTo(ax,yy);ctx.lineTo(bx,yy);ctx.stroke();if(lastA){ctx.strokeStyle='#9ceeff';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(lastA.x,lastA.y);ctx.lineTo(ax,yy);ctx.moveTo(lastB.x,lastB.y);ctx.lineTo(bx,yy);ctx.stroke();ctx.lineWidth=2}ctx.fillStyle='#d5f8ff';ctx.font='7px monospace';ctx.fillText(i%2?'1':'0',ax-2,yy+3);ctx.fillText(i%2?'0':'1',bx-2,yy+3);lastA={x:ax,y:yy};lastB={x:bx,y:yy}}ctx.restore()}
+  function drawBook(item,x,y,now){const bob=Math.sin(now/300+item.phase)*4;ctx.save();ctx.translate(x,y+bob);ctx.shadowColor='#ffd66d';ctx.shadowBlur=15;ctx.fillStyle='#f7d77e';ctx.beginPath();ctx.roundRect(-14,-18,28,36,4);ctx.fill();ctx.fillStyle='#d64786';ctx.beginPath();ctx.roundRect(-12,-16,24,32,3);ctx.fill();ctx.fillStyle='#fff2c7';ctx.beginPath();ctx.moveTo(0,-12);ctx.quadraticCurveTo(-7,-15,-10,-12);ctx.lineTo(-10,11);ctx.quadraticCurveTo(-5,8,0,12);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(0,-12);ctx.quadraticCurveTo(7,-15,10,-12);ctx.lineTo(10,11);ctx.quadraticCurveTo(5,8,0,12);ctx.closePath();ctx.fill();ctx.strokeStyle='#bf8a45';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();ctx.restore()}
+  function draw(){const now=performance.now();ctx.clearRect(0,0,W,H);const bg=gameMode==='oleeva'?labBackground:nebula;if(bg.complete&&bg.naturalWidth){const sourceW=W*bg.naturalHeight/H,maxX=bg.naturalWidth-sourceW,shift=maxX*.5+Math.sin(now/6500+camera*.001)*maxX*.46;ctx.drawImage(bg,shift,0,sourceW,bg.naturalHeight,0,0,W,H);ctx.fillStyle=gameMode==='oleeva'?'#06142b20':'#08142b35';ctx.fillRect(0,0,W,H)}else{const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#111b3c');sky.addColorStop(.65,'#293a69');sky.addColorStop(1,'#536591');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H)}
+    if(gameMode==='reetro')drawBackgroundAsteroids(now);else drawLabSpeedLines(now);
+    for(const p of platforms){const x=p.x-camera;ctx.fillStyle=gameMode==='oleeva'?'#d6f2ff':'#a9c6ee';ctx.beginPath();ctx.roundRect(x,p.y,p.w,p.h,8);ctx.fill();ctx.fillStyle=gameMode==='oleeva'?'#73b9d8':'#7288b7';ctx.fillRect(x+5,p.y+8,p.w-10,9);ctx.fillStyle=gameMode==='oleeva'?'#ff83dc':'#d5e4ff';ctx.fillRect(x+12,p.y+3,Math.max(18,p.w*.2),3);if(p.hazard?.type==='matter'){const cx=x+p.w/2,cy=p.y-19;ctx.save();ctx.translate(cx,cy);ctx.rotate(now/700+p.hazard.phase);ctx.shadowColor='#8b8cff';ctx.shadowBlur=20;const glow=ctx.createRadialGradient(0,0,2,0,0,19);glow.addColorStop(0,'#030512');glow.addColorStop(.55,'#10152d');glow.addColorStop(1,'#7e7cff');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a7a6ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,24,8,.18,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#b9f4ff';ctx.beginPath();ctx.arc(Math.cos(now/180+p.hazard.phase)*23,Math.sin(now/180+p.hazard.phase)*8,2.3,0,Math.PI*2);ctx.fill();ctx.restore()}else if(p.hazard?.type==='scanner'){const cx=x+p.w/2,cy=p.y-35+Math.sin(now/300+p.hazard.phase)*3,pulse=.45+.25*Math.sin(now/180+p.hazard.phase);ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(now/900+p.hazard.phase)*.08);ctx.shadowColor='#63e7ff';ctx.shadowBlur=16;ctx.globalAlpha=.86;ctx.strokeStyle='#8deeff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,5,24,9,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#243452';ctx.beginPath();ctx.roundRect(-25,-6,9,13,3);ctx.fill();ctx.beginPath();ctx.roundRect(16,-6,9,13,3);ctx.fill();ctx.fillStyle='#30496b';ctx.beginPath();ctx.roundRect(-16,-14,32,27,9);ctx.fill();ctx.strokeStyle='#b5f7ff';ctx.stroke();ctx.fillStyle='#80efff';ctx.globalAlpha=pulse;ctx.beginPath();ctx.arc(0,-2,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.9;ctx.fillStyle='#ff9bdd';ctx.beginPath();ctx.arc(-10,-15,2.2,0,Math.PI*2);ctx.arc(10,-15,2.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a9efff';ctx.beginPath();ctx.moveTo(-6,8);ctx.lineTo(0,11);ctx.lineTo(6,8);ctx.stroke();ctx.restore()}}
+    if(gameMode==='reetro'){for(const s of stars){if(s.take)continue;const x=s.x-camera;ctx.save();ctx.translate(x,s.y);ctx.rotate(now/900);ctx.shadowColor='#ffe783';ctx.shadowBlur=18;starPath(0,0,s.r);ctx.fillStyle='#ffe783';ctx.fill();ctx.restore()}for(const s of satellites)if(!s.take)drawSatellite(s,s.x-camera,s.y,now)}else{for(const item of labItems){if(item.taken)continue;const x=item.x-camera,y=item.y;if(item.type==='book')drawBook(item,x,y,now);else drawDna(item,x,y,now)}}
+    if(running){const x=player.x-camera,y=player.y,bob=journeyStarted&&player.onGround?Math.sin(now/75)*2:0,runImg=gameMode==='oleeva'?oleevaRunSheet:spriteSheet,jumpImg=gameMode==='oleeva'?oleevaJumpSheet:jumpSheet;if(rescuing){drawJetpack(x,y,gameMode);const flicker=8+Math.sin(now/35)*4;ctx.save();for(const dx of [16,31]){const flame=ctx.createLinearGradient(0,y+48,0,y+85+flicker);flame.addColorStop(0,'#efffff');flame.addColorStop(.28,'#68eaff');flame.addColorStop(1,'#ffae4d00');ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(x+dx-5,y+51);ctx.lineTo(x+dx+5,y+51);ctx.lineTo(x+dx,y+86+flicker);ctx.closePath();ctx.fill()}ctx.restore()}if(now<slowUntil){ctx.save();ctx.strokeStyle='#9c9effaa';ctx.shadowColor='#8b8cff';ctx.shadowBlur=15;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+player.w/2,y+player.h/2,36,46,Math.sin(now/220)*.15,0,Math.PI*2);ctx.stroke();ctx.restore()}ctx.fillStyle='#11172d88';ctx.beginPath();ctx.ellipse(x+player.w/2,y+player.h+4,29,7,0,0,Math.PI*2);ctx.fill();const airborne=!player.onGround&&jumpImg.complete&&jumpImg.naturalWidth,activeSheet=airborne?jumpImg:runImg,frameCount=airborne?3:4;if(!journeyStarted){const idle=gameMode==='oleeva'?oleevaIdle:reetroIdle;if(idle.complete&&idle.naturalWidth)ctx.drawImage(idle,x+player.w/2-50,y+player.h-100,100,100)}else if(activeSheet.complete&&activeSheet.naturalWidth){const frameWidth=activeSheet.naturalWidth/frameCount,frame=airborne?(jumpTime<.14?0:player.vy<100?1:2):Math.floor(now/105)%4;ctx.save();ctx.translate(x+player.w/2,y+player.h/2+bob);ctx.rotate(!airborne&&player.onGround?Math.sin(now/75)*.025:0);ctx.drawImage(activeSheet,frame*frameWidth,0,frameWidth,activeSheet.naturalHeight,-50,-50,100,100);ctx.restore()}}
+    for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x-camera,p.y,3,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;if(rescuing||rescueWipeComplete)drawDarkMatterWipe(Math.min(1,rescueTime/1.35));
+  }
+  reset();draw();
+})();
+</script>
+</body>
+</html>
